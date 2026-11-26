@@ -1,7 +1,5 @@
 """Business logic of support-desk. Generated from testenv/topology/topology.yaml by testenv/topology/generate.js. Do not edit by hand."""
 
-from common.money import validate_amount
-
 from . import store
 
 

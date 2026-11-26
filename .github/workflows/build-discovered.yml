@@ -1,0 +1,69 @@
+# Matrix build whose entries come from a step output (services that contain a
+# .gha-build marker). The matrix is not statically resolvable, so Phase A must
+# record build_inputs_unresolved for the image (inventory).
+name: build-discovered
+
+on:
+  push:
+    branches: [main]
+    paths: ["services/**/.gha-build", "services/inventory/**", ".github/workflows/build-discovered.yml"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+jobs:
+  discover:
+    runs-on: ubuntu-24.04
+    outputs:
+      services: ${{ steps.list.outputs.services }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: |
+          services=$(find services -mindepth 2 -maxdepth 2 -name .gha-build -printf '%h\n' \
+            | xargs -n1 basename | jq -R . | jq -sc .)
+          echo "services=${services}" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: discover
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        service: ${{ fromJSON(needs.discover.outputs.services) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_PUSH_SA }}
+          token_format: access_token
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ vars.AR_HOST }}
+          username: oauth2accesstoken
+          password: ${{ steps.auth.outputs.access_token }}
+
+      - uses: docker/setup-buildx-action@v3
+
+      - id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: services/${{ matrix.service }}
+          push: true
+          provenance: false
+          tags: ${{ vars.AR_REPO }}/${{ matrix.service }}:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-name: ${{ vars.AR_REPO }}/${{ matrix.service }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true

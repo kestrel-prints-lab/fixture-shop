@@ -1,0 +1,22 @@
+# Run by a Cloud Build GitHub trigger with the repo root as the source root.
+# The build context is the literal repo root "." with a literal Dockerfile path;
+# the image also carries LABEL vcs.path=services/orders (see the Dockerfile).
+# Provenance needs both: the image under top-level `images:` and VERIFIED.
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -f
+      - services/orders/Dockerfile
+      - -t
+      - ${_AR_REPO}/orders:$COMMIT_SHA
+      - --build-arg
+      - REVISION=$COMMIT_SHA
+      - --label
+      - org.opencontainers.image.source=https://github.com/${_GITHUB_OWNER}/fixture-shop
+      - .
+images:
+  - ${_AR_REPO}/orders:$COMMIT_SHA
+options:
+  requestedVerifyOption: VERIFIED
+  logging: CLOUD_LOGGING_ONLY

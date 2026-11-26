@@ -1,0 +1,17 @@
+# Literal build context: services/reports.
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - ${_AR_REPO}/reports:$COMMIT_SHA
+      - --build-arg
+      - REVISION=$COMMIT_SHA
+      - --label
+      - org.opencontainers.image.source=https://github.com/${_GITHUB_OWNER}/fixture-shop
+      - services/reports
+images:
+  - ${_AR_REPO}/reports:$COMMIT_SHA
+options:
+  requestedVerifyOption: VERIFIED
+  logging: CLOUD_LOGGING_ONLY

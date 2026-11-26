@@ -1,0 +1,12 @@
+{
+  "name": "search",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "main": "src/server.js",
+  "scripts": { "start": "node src/server.js" },
+  "dependencies": {
+    "axios": "1.7.9",
+    "express": "4.21.2"
+  }
+}

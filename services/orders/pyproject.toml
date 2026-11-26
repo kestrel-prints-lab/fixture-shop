@@ -1,0 +1,15 @@
+[project]
+name = "orders"
+version = "0.1.0"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = [
+    "fastapi==0.115.6",
+    "uvicorn==0.34.0",
+    "httpx==0.28.1",
+    "shop-common",
+]
+
+# Workspace dependency: libs/common is first-party code that goes into this image.
+[tool.uv.sources]
+shop-common = { path = "../../libs/common" }

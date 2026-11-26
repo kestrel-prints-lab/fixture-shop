@@ -6,7 +6,7 @@ name: build-discovered
 on:
   push:
     branches: [main]
-    paths: ["services/**/.gha-build", "services/inventory/**", ".github/workflows/build-discovered.yml"]
+    paths: ["services/**/.gha-build", "services/inventory/**", "services/admin-console/**", ".github/workflows/build-discovered.yml"]
   workflow_dispatch: {}
 
 permissions:

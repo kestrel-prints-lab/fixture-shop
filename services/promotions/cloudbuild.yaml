@@ -1,0 +1,19 @@
+# Run by a Cloud Build GitHub trigger with the repo root as the source root.
+# Literal build context: services/promotions.
+# Generated from testenv/topology/topology.yaml by testenv/topology/generate.js. Do not edit by hand.
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - ${_AR_REPO}/promotions:$COMMIT_SHA
+      - --build-arg
+      - REVISION=$COMMIT_SHA
+      - --label
+      - org.opencontainers.image.source=https://github.com/${_GITHUB_OWNER}/fixture-shop
+      - services/promotions
+images:
+  - ${_AR_REPO}/promotions:$COMMIT_SHA
+options:
+  requestedVerifyOption: VERIFIED
+  logging: CLOUD_LOGGING_ONLY

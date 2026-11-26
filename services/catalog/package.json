@@ -1,0 +1,14 @@
+{
+  "name": "catalog",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "express": "4.21.2",
+    "axios": "1.7.9"
+  }
+}
